@@ -1,6 +1,6 @@
 document.documentElement.classList.remove('no-js');
 
-const nav = document.querySelector('nav');
+const nav = document.querySelector('body > nav');
 const menu = nav.querySelector('.menu');
 const setMenu = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', open); };
 menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
@@ -13,6 +13,15 @@ const seen = new IntersectionObserver(list => list.forEach(e => {
   if (e.isIntersecting) links.forEach(a => a.getAttribute('href') === '#' + e.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 }), { rootMargin: '-45% 0px -50% 0px' });
 links.forEach(a => seen.observe(document.querySelector(a.getAttribute('href'))));
+
+/* the lesson's own contents, beside the text, follow the reader */
+document.querySelectorAll('.toc').forEach(toc => {
+  const here = [...toc.children];
+  const watch = new IntersectionObserver(list => list.forEach(e => {
+    if (e.isIntersecting) here.forEach(a => a.classList.toggle('on', a.hash === '#' + e.target.id));
+  }), { rootMargin: '-35% 0px -60% 0px' });
+  here.forEach(a => watch.observe(document.querySelector(a.hash)));
+});
 
 /* keep the student's answers on this device */
 const key = 'islamic-studies-answers';
@@ -104,16 +113,9 @@ if (window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
   if (scrollY < 40) gsap.from('.pill, .open h1, .open .sub, .block', { ...rise, duration: 1.8, stagger: .1, delay: .1 });
 
-  all('.band h2, .kick, .head .lead, .pair, .lay, .said, .halves, .nums .flow, .chart, .refs > div, .pano .wrap, .close h2, .fan')
-    .forEach(el => gsap.from(el, { ...rise, scrollTrigger: enter(el) }));
-  ['.cards .card', '.goals .goal', '.tiles .tile', '.split li', '.close .step'].forEach(s => {
-    const items = all(s);
-    gsap.from(items, { ...rise, stagger: .09, scrollTrigger: enter(items[0].parentElement) });
-  });
-
-  /* framed photographs open slowly and move a little inside their frames */
-  all('.solo, .refl > figure, .hero2, .pano > .fill').forEach(f => gsap.from(f, { clipPath: 'inset(8% 8% 8% 8%)', autoAlpha: 0, duration: 1.8, ease: 'expo.out', clearProps: 'clipPath,opacity,visibility', scrollTrigger: enter(f) }));
-  all('.pano > .fill, .solo img, .refl > figure:not(.whole) img').forEach(i => gsap.fromTo(i, { objectPosition: '50% 30%' }, { objectPosition: '50% 70%', ease: 'none', scrollTrigger: { trigger: i, scrub: true } }));
+  /* only photographs move: the text is simply there to be read */
+  all('.wide, .photo, .hero2, .whole, .cards').forEach(f => gsap.from(f, { ...rise, scrollTrigger: enter(f, 'top 92%') }));
+  all('.wide img').forEach(i => gsap.fromTo(i, { objectPosition: '50% 35%' }, { objectPosition: '50% 62%', ease: 'none', scrollTrigger: { trigger: i, scrub: true } }));
 
   const quote = document.querySelector('.reveal');
   quote.innerHTML = quote.textContent.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
