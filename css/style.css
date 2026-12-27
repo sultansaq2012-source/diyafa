@@ -559,3 +559,15 @@ nav::after{height:1px;bottom:-1px}
 .notes summary .src{opacity:.7}
 footer{font-weight:300}
 .ask blockquote,.q blockquote{font-weight:300;line-height:1.6}
+/* rounded photographs: the large ones sit a little inside their dark sections, so all four corners show */
+:root{--r:clamp(18px,2vw,28px);--r-s:18px}
+.solo img,.refl>figure,.hero2,.pano>.fill,.split .s{border-radius:var(--r)}
+.block,.card,.track span,.rig span,.sheet{border-radius:var(--r-s)}
+.solo,.refl>figure,.hero2,.block,.card,.track span,.rig span{overflow:hidden}
+.sheet{overflow:auto}
+.pano{padding:clamp(16px,2.4vw,36px)}
+.pano .wrap{padding-inline-start:calc(max(5vw,16px) - clamp(16px,2.4vw,36px))}
+.split{background:var(--green)}
+.split .s{margin:clamp(16px,2.4vw,36px)}
+@media(max-width:900px){.pano{padding:16px}.pano .wrap{padding-inline:max(0px,5vw - 16px)}.split .s{margin:0 16px 16px}}
+.split .s::after{background:linear-gradient(to top,#04100cd9 0%,#04100ca6 45%,transparent 85%)}
